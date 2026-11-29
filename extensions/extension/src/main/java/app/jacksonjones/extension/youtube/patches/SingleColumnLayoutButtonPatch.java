@@ -34,6 +34,9 @@ public final class SingleColumnLayoutButtonPatch {
     /** Smallest screen width of the large screen layouts of the app. */
     private static final int LARGE_SCREEN_MIN_WIDTH_DP = 600;
 
+    private static final String WATCH_LAYOUT_CLASS_NAME =
+            "com.google.android.apps.youtube.app.watch.nextgenwatch.ui.NextGenWatchLayout";
+
     private static volatile boolean singleColumn;
 
     private static WeakReference<ImageView> buttonRef = new WeakReference<>(null);
@@ -273,7 +276,49 @@ public final class SingleColumnLayoutButtonPatch {
 
         // The app lays out the watch page again when the configuration changes.
         activity.onConfigurationChanged(new Configuration(activity.getResources().getConfiguration()));
-        activity.getWindow().getDecorView().requestLayout();
+        View decorView = activity.getWindow().getDecorView();
+        decorView.requestLayout();
+        decorView.post(() -> {
+            try {
+                remeasureWatchLayout(decorView);
+            } catch (Exception ex) {
+                Log.e(TAG, "remeasureWatchLayout failure", ex);
+            }
+        });
+    }
+
+    /**
+     * The layouts of the watch page are only calculated again when the size of the watch page changes,
+     * which it does not when the layout is switched, so the layouts would keep the size of the video
+     * of the other layout until the screen is rotated. The watch page is measured once with
+     * another size, so the layouts are calculated again when it is measured with its own size.
+     */
+    private static void remeasureWatchLayout(View decorView) {
+        View watchLayout = findViewByClassName(decorView, WATCH_LAYOUT_CLASS_NAME);
+        if (watchLayout == null || watchLayout.getWidth() <= 1 || watchLayout.getHeight() <= 0) {
+            return;
+        }
+
+        watchLayout.measure(
+                View.MeasureSpec.makeMeasureSpec(watchLayout.getWidth() - 1, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(watchLayout.getHeight(), View.MeasureSpec.EXACTLY));
+        watchLayout.requestLayout();
+    }
+
+    private static View findViewByClassName(View view, String className) {
+        if (view.getClass().getName().equals(className)) {
+            return view;
+        }
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0, count = group.getChildCount(); i < count; i++) {
+                View found = findViewByClassName(group.getChildAt(i), className);
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
     }
 
     /**
