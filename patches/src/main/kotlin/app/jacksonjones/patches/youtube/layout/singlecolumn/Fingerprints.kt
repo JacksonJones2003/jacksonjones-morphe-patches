@@ -1,5 +1,6 @@
 package app.jacksonjones.patches.youtube.layout.singlecolumn
 
+import app.jacksonjones.patches.youtube.shared.Constants.YOUTUBE_MAIN_ACTIVITY_CLASS_TYPE
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.literal
@@ -41,4 +42,11 @@ internal object DeviceOrientationDataFingerprint : Fingerprint(
         string("/device/orientation"),
         string("/device/is_in_multi_window_mode")
     )
+)
+
+internal object MainActivityOnConfigurationChangedFingerprint : Fingerprint(
+    definingClass = YOUTUBE_MAIN_ACTIVITY_CLASS_TYPE,
+    name = "onConfigurationChanged",
+    returnType = "V",
+    parameters = listOf("Landroid/content/res/Configuration;")
 )

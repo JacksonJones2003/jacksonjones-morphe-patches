@@ -48,6 +48,7 @@ public final class SingleColumnLayoutButtonPatch {
     public static void initialize(Activity activity) {
         try {
             singleColumn = getPreferences(activity).getBoolean(PREFERENCE_KEY, false);
+            setConfigurationOrientation(activity);
 
             activity.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
                 private boolean listenersAdded;
@@ -64,7 +65,13 @@ public final class SingleColumnLayoutButtonPatch {
                 }
 
                 public void onActivityCreated(Activity a, Bundle b) {}
-                public void onActivityResumed(Activity a) {}
+                public void onActivityResumed(Activity activity) {
+                    try {
+                        setConfigurationOrientation(activity);
+                    } catch (Exception ex) {
+                        Log.e(TAG, "onActivityResumed failure", ex);
+                    }
+                }
                 public void onActivityPaused(Activity a) {}
                 public void onActivityStopped(Activity a) {}
                 public void onActivitySaveInstanceState(Activity a, Bundle b) {}
@@ -73,6 +80,43 @@ public final class SingleColumnLayoutButtonPatch {
         } catch (Exception ex) {
             Log.e(TAG, "initialize failure", ex);
         }
+    }
+
+    /**
+     * Injection point.
+     * <p>
+     * Called when the system changes the configuration of the main activity,
+     * after it updated the configuration of the resources, and before the app handles the change.
+     */
+    public static void onConfigurationChanged(Activity activity, Configuration newConfiguration) {
+        try {
+            setOrientation(newConfiguration);
+            setConfigurationOrientation(activity);
+        } catch (Exception ex) {
+            Log.e(TAG, "onConfigurationChanged failure", ex);
+        }
+    }
+
+    /**
+     * The app reads the orientation of the configuration of the resources in many places,
+     * so it is portrait while the single column layout is on, and the app lays out everything
+     * like on a large screen in portrait. The system replaces the configuration when it changes.
+     */
+    private static void setConfigurationOrientation(Activity activity) {
+        setOrientation(activity.getResources().getConfiguration());
+        setOrientation(activity.getApplicationContext().getResources().getConfiguration());
+    }
+
+    /**
+     * The screen size of the configuration is not changed, so the real orientation is found from it.
+     */
+    private static void setOrientation(Configuration configuration) {
+        if (configuration == null || configuration.screenWidthDp <= configuration.screenHeightDp) {
+            return;
+        }
+        configuration.orientation = singleColumn && isLargeScreen(configuration)
+                ? Configuration.ORIENTATION_PORTRAIT
+                : Configuration.ORIENTATION_LANDSCAPE;
     }
 
     /**
@@ -200,7 +244,7 @@ public final class SingleColumnLayoutButtonPatch {
         }
 
         Configuration configuration = activity.getResources().getConfiguration();
-        boolean show = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        boolean show = configuration.screenWidthDp > configuration.screenHeightDp
                 && isLargeScreen(configuration)
                 && settingsButton.getVisibility() == View.VISIBLE;
 
@@ -222,6 +266,7 @@ public final class SingleColumnLayoutButtonPatch {
         singleColumn = !singleColumn;
         getPreferences(activity).edit().putBoolean(PREFERENCE_KEY, singleColumn).apply();
 
+        setConfigurationOrientation(activity);
         updateButton(activity);
         Toast.makeText(activity, singleColumn ? "Single column layout" : "Side by side layout",
                 Toast.LENGTH_SHORT).show();
