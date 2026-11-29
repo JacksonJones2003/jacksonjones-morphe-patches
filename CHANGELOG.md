@@ -1,3 +1,9 @@
+## [1.1.1-dev.5](https://github.com/JacksonJones2003/jacksonjones-morphe-patches/compare/v1.1.1-dev.4...v1.1.1-dev.5) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **YouTube:** Do not crop the video in tabletop mode from the side by side layout ([908be0a](https://github.com/JacksonJones2003/jacksonjones-morphe-patches/commit/908be0a21d2b3541adb54656acde8e3f96fb1f6d))
+
 ## [1.1.1-dev.4](https://github.com/JacksonJones2003/jacksonjones-morphe-patches/compare/v1.1.1-dev.3...v1.1.1-dev.4) (2026-11-29)
 
 ### 🐛 Bug Fixes
