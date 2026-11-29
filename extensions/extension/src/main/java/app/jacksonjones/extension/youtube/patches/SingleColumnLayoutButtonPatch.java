@@ -23,6 +23,8 @@ import android.widget.Toast;
 
 import java.lang.ref.WeakReference;
 
+import app.jacksonjones.extension.youtube.shared.WatchLayout;
+
 @SuppressWarnings("unused")
 public final class SingleColumnLayoutButtonPatch {
 
@@ -48,6 +50,7 @@ public final class SingleColumnLayoutButtonPatch {
     public static void initialize(Activity activity) {
         try {
             singleColumn = getPreferences(activity).getBoolean(PREFERENCE_KEY, false);
+            setConfigurationOrientation(activity);
 
             activity.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
                 private boolean listenersAdded;
@@ -64,7 +67,13 @@ public final class SingleColumnLayoutButtonPatch {
                 }
 
                 public void onActivityCreated(Activity a, Bundle b) {}
-                public void onActivityResumed(Activity a) {}
+                public void onActivityResumed(Activity activity) {
+                    try {
+                        setConfigurationOrientation(activity);
+                    } catch (Exception ex) {
+                        Log.e(TAG, "onActivityResumed failure", ex);
+                    }
+                }
                 public void onActivityPaused(Activity a) {}
                 public void onActivityStopped(Activity a) {}
                 public void onActivitySaveInstanceState(Activity a, Bundle b) {}
@@ -73,6 +82,43 @@ public final class SingleColumnLayoutButtonPatch {
         } catch (Exception ex) {
             Log.e(TAG, "initialize failure", ex);
         }
+    }
+
+    /**
+     * Injection point.
+     * <p>
+     * Called when the system changes the configuration of the main activity,
+     * after it updated the configuration of the resources, and before the app handles the change.
+     */
+    public static void onConfigurationChanged(Activity activity, Configuration newConfiguration) {
+        try {
+            setOrientation(newConfiguration);
+            setConfigurationOrientation(activity);
+        } catch (Exception ex) {
+            Log.e(TAG, "onConfigurationChanged failure", ex);
+        }
+    }
+
+    /**
+     * The app reads the orientation of the configuration of the resources in many places,
+     * so it is portrait while the single column layout is on, and the app lays out everything
+     * like on a large screen in portrait. The system replaces the configuration when it changes.
+     */
+    private static void setConfigurationOrientation(Activity activity) {
+        setOrientation(activity.getResources().getConfiguration());
+        setOrientation(activity.getApplicationContext().getResources().getConfiguration());
+    }
+
+    /**
+     * The screen size of the configuration is not changed, so the real orientation is found from it.
+     */
+    private static void setOrientation(Configuration configuration) {
+        if (configuration == null || configuration.screenWidthDp <= configuration.screenHeightDp) {
+            return;
+        }
+        configuration.orientation = singleColumn && isLargeScreen(configuration)
+                ? Configuration.ORIENTATION_PORTRAIT
+                : Configuration.ORIENTATION_LANDSCAPE;
     }
 
     /**
@@ -89,6 +135,22 @@ public final class SingleColumnLayoutButtonPatch {
             return false;
         }
         return landscape;
+    }
+
+    /**
+     * Injection point.
+     * <p>
+     * Called with the configuration whose orientation is given to the layouts the server sends.
+     * The orientation is portrait while the single column layout is on, like {@link #isLandscape(Context)}.
+     */
+    public static Configuration getConfiguration(Configuration configuration) {
+        if (configuration != null && configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+                && singleColumn && isLargeScreen(configuration)) {
+            Configuration portrait = new Configuration(configuration);
+            portrait.orientation = Configuration.ORIENTATION_PORTRAIT;
+            return portrait;
+        }
+        return configuration;
     }
 
     private static boolean isLargeScreen(Configuration configuration) {
@@ -184,7 +246,7 @@ public final class SingleColumnLayoutButtonPatch {
         }
 
         Configuration configuration = activity.getResources().getConfiguration();
-        boolean show = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        boolean show = configuration.screenWidthDp > configuration.screenHeightDp
                 && isLargeScreen(configuration)
                 && settingsButton.getVisibility() == View.VISIBLE;
 
@@ -206,13 +268,22 @@ public final class SingleColumnLayoutButtonPatch {
         singleColumn = !singleColumn;
         getPreferences(activity).edit().putBoolean(PREFERENCE_KEY, singleColumn).apply();
 
+        setConfigurationOrientation(activity);
         updateButton(activity);
         Toast.makeText(activity, singleColumn ? "Single column layout" : "Side by side layout",
                 Toast.LENGTH_SHORT).show();
 
         // The app lays out the watch page again when the configuration changes.
         activity.onConfigurationChanged(new Configuration(activity.getResources().getConfiguration()));
-        activity.getWindow().getDecorView().requestLayout();
+        View decorView = activity.getWindow().getDecorView();
+        decorView.requestLayout();
+        decorView.post(() -> {
+            try {
+                WatchLayout.remeasure(decorView);
+            } catch (Exception ex) {
+                Log.e(TAG, "remeasure failure", ex);
+            }
+        });
     }
 
     /**

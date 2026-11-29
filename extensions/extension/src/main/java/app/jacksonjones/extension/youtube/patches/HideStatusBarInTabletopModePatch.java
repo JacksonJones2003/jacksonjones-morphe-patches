@@ -15,6 +15,7 @@ import android.view.WindowInsetsController;
 
 import java.lang.ref.WeakReference;
 
+import app.jacksonjones.extension.youtube.shared.WatchLayout;
 import app.jacksonjones.extension.youtube.shared.WindowInsetsHook;
 
 @SuppressWarnings("unused")
@@ -23,6 +24,9 @@ public final class HideStatusBarInTabletopModePatch {
     private static final String TAG = "HideStatusBarInTabletop";
 
     private static final Handler mainHandler = new Handler(Looper.getMainLooper());
+
+    /** The app animates the switch to and from the tabletop layout. */
+    private static final long[] REMEASURE_DELAYS_MS = {300, 800};
 
     private static WeakReference<Activity> activityRef = new WeakReference<>(null);
 
@@ -82,6 +86,18 @@ public final class HideStatusBarInTabletopModePatch {
     /**
      * Injection point.
      * <p>
+     * In tabletop mode the watch page can size the video to the width of the side by side layout,
+     * which is taller than the player above the fold and crops the video.
+     *
+     * @return If the player fits the video itself, like in fullscreen.
+     */
+    public static boolean fitVideoInPlayer() {
+        return tabletopMode;
+    }
+
+    /**
+     * Injection point.
+     * <p>
      * Called when the app finds the device is half opened with a horizontal fold.
      */
     public static void enterTabletopMode() {
@@ -103,12 +119,37 @@ public final class HideStatusBarInTabletopModePatch {
     private static void setTabletopMode(boolean enabled) {
         mainHandler.post(() -> {
             try {
+                boolean changed = tabletopMode != enabled;
                 tabletopMode = enabled;
                 updateStatusBar();
+                if (changed) {
+                    remeasureWatchLayout();
+                }
             } catch (Exception ex) {
                 Log.e(TAG, "setTabletopMode failure", ex);
             }
         });
+    }
+
+    /**
+     * The app switches the watch page to its tabletop layout without the size of the page changing,
+     * so the video can keep the size of the side by side layout and be cropped.
+     * The page is measured again after the app switched the layout and the status bar is hidden or shown.
+     */
+    private static void remeasureWatchLayout() {
+        for (long delay : REMEASURE_DELAYS_MS) {
+            mainHandler.postDelayed(() -> {
+                try {
+                    Activity activity = activityRef.get();
+                    View decorView = activity == null ? null : activity.getWindow().peekDecorView();
+                    if (decorView != null) {
+                        WatchLayout.remeasure(decorView);
+                    }
+                } catch (Exception ex) {
+                    Log.e(TAG, "remeasureWatchLayout failure", ex);
+                }
+            }, delay);
+        }
     }
 
     /**

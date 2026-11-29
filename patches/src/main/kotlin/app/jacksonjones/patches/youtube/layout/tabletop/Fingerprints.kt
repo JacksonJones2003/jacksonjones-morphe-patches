@@ -1,6 +1,7 @@
 package app.jacksonjones.patches.youtube.layout.tabletop
 
 import app.morphe.patcher.Fingerprint
+import com.android.tools.smali.dexlib2.AccessFlags
 import app.morphe.patcher.string
 
 /**
@@ -41,4 +42,15 @@ internal object NonFoldingStateToStringFingerprint : Fingerprint(
     filters = listOf(
         string("NonFoldingState{}")
     )
+)
+
+/**
+ * If the player lets the watch page size the video, instead of fitting the video in the player.
+ * The app does not let the watch page size the video in fullscreen.
+ */
+internal object PlayerViewUsesWatchLayoutFingerprint : Fingerprint(
+    definingClass = "Lcom/google/android/apps/youtube/app/player/YouTubePlayerViewNotForReflection;",
+    accessFlags = listOf(AccessFlags.PRIVATE, AccessFlags.FINAL),
+    returnType = "Z",
+    parameters = listOf()
 )
