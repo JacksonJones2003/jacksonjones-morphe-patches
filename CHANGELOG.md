@@ -1,3 +1,9 @@
+## [1.1.0-dev.1](https://github.com/JacksonJones2003/jacksonjones-morphe-patches/compare/v1.0.0...v1.1.0-dev.1) (2026-11-29)
+
+### ✨ New Features
+
+* **YouTube:** Add `Single column layout button` patch ([c069413](https://github.com/JacksonJones2003/jacksonjones-morphe-patches/commit/c06941384ac864a2f9b03eaa45a7a346fa6aebbf))
+
 ## 1.0.0 (2026-11-29)
 
 ### 🐛 Bug Fixes

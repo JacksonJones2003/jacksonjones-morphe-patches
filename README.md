@@ -13,9 +13,9 @@ Click here to add these patches to Morphe: https://morphe.software/add-source?gi
 ## 🩹 Patches list
 
 <!-- PATCHES_START EXPANDED -->
-> **[v1.0.0](https://github.com/JacksonJones2003/jacksonjones-morphe-patches/releases/tag/v1.0.0)**&nbsp;&nbsp;•&nbsp;&nbsp;`main`&nbsp;&nbsp;•&nbsp;&nbsp;2 patches total
+> **[v1.1.0-dev.1](https://github.com/JacksonJones2003/jacksonjones-morphe-patches/releases/tag/v1.1.0-dev.1)**&nbsp;&nbsp;•&nbsp;&nbsp;`dev`&nbsp;&nbsp;•&nbsp;&nbsp;3 patches total
 <details open>
-<summary>📦 YouTube&nbsp;&nbsp;•&nbsp;&nbsp;2 patches</summary>
+<summary>📦 YouTube&nbsp;&nbsp;•&nbsp;&nbsp;3 patches</summary>
 <br>
 
 **🎯 Supported versions:**
@@ -27,6 +27,7 @@ Click here to add these patches to Morphe: https://morphe.software/add-source?gi
 |----------|----------------|-----------|
 | [Hide status bar in tabletop mode](#hide-status-bar-in-tabletop-mode) | Hides the status bar when a foldable device is half opened into tabletop mode, and shows it again when the device leaves tabletop mode. |  |
 | [Remove side cutout bar](#remove-side-cutout-bar) | Removes the black bar reserved for the camera cutout at the side of the screen in landscape. The space reserved for a cutout at the top in portrait is not changed. |  |
+| [Single column layout button](#single-column-layout-button) | Adds a button to the top of the player on large screens in landscape, which switches the watch page between the side by side layout and the single column layout. |  |
 
 </details>
 
