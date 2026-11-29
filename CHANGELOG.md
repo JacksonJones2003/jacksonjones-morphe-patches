@@ -1,3 +1,9 @@
+## [1.1.1-dev.2](https://github.com/JacksonJones2003/jacksonjones-morphe-patches/compare/v1.1.1-dev.1...v1.1.1-dev.2) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **YouTube - Single column layout button:** Lay out the whole app like portrait in the single column layout ([05926a8](https://github.com/JacksonJones2003/jacksonjones-morphe-patches/commit/05926a834203698495fc743de966bd1b5ae449d6))
+
 ## [1.1.1-dev.1](https://github.com/JacksonJones2003/jacksonjones-morphe-patches/compare/v1.1.0...v1.1.1-dev.1) (2026-11-29)
 
 ### 🐛 Bug Fixes
