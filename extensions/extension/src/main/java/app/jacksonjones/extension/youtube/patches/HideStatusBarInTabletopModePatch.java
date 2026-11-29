@@ -111,6 +111,10 @@ public final class HideStatusBarInTabletopModePatch {
                 tabletopMode = enabled;
                 updateStatusBar();
                 if (changed) {
+                    Activity activity = activityRef.get();
+                    if (activity != null) {
+                        SingleColumnLayoutButtonPatch.onTabletopModeChanged(activity, enabled);
+                    }
                     remeasureWatchLayout();
                 }
             } catch (Exception ex) {
