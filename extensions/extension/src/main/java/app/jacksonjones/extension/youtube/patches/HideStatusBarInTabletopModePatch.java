@@ -86,6 +86,18 @@ public final class HideStatusBarInTabletopModePatch {
     /**
      * Injection point.
      * <p>
+     * In tabletop mode the watch page can size the video to the width of the side by side layout,
+     * which is taller than the player above the fold and crops the video.
+     *
+     * @return If the player fits the video itself, like in fullscreen.
+     */
+    public static boolean fitVideoInPlayer() {
+        return tabletopMode;
+    }
+
+    /**
+     * Injection point.
+     * <p>
      * Called when the app finds the device is half opened with a horizontal fold.
      */
     public static void enterTabletopMode() {
@@ -111,10 +123,6 @@ public final class HideStatusBarInTabletopModePatch {
                 tabletopMode = enabled;
                 updateStatusBar();
                 if (changed) {
-                    Activity activity = activityRef.get();
-                    if (activity != null) {
-                        SingleColumnLayoutButtonPatch.onTabletopModeChanged(activity, enabled);
-                    }
                     remeasureWatchLayout();
                 }
             } catch (Exception ex) {

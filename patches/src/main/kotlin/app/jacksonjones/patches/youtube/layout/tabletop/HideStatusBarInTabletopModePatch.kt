@@ -4,6 +4,7 @@ import app.jacksonjones.patches.youtube.shared.Constants.COMPATIBILITY_YOUTUBE
 import app.jacksonjones.patches.youtube.shared.MainActivityOnCreateFingerprint
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.newInstance
 import app.morphe.patcher.patch.PatchException
@@ -31,6 +32,21 @@ val hideStatusBarInTabletopModePatch = bytecodePatch(
             0,
             // The register of 'this' is above v15 in this method, so the range format is needed.
             "invoke-static/range { p0 .. p0 }, $EXTENSION_CLASS->initialize(Landroid/app/Activity;)V"
+        )
+
+        // The watch page can size the video to the width of the side by side layout in tabletop mode,
+        // which is taller than the player above the fold, so the player fits the video itself like in fullscreen.
+        PlayerViewUsesWatchLayoutFingerprint.method.addInstructionsWithLabels(
+            0,
+            """
+                invoke-static { }, $EXTENSION_CLASS->fitVideoInPlayer()Z
+                move-result v0
+                if-eqz v0, :use_watch_layout
+                const/4 v0, 0x0
+                return v0
+                :use_watch_layout
+                nop
+            """
         )
 
         val clamshellStateType = ClamshellStateToStringFingerprint.originalMethod.definingClass

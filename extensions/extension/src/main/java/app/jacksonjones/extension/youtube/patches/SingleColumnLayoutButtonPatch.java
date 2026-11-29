@@ -38,11 +38,6 @@ public final class SingleColumnLayoutButtonPatch {
 
     private static volatile boolean singleColumn;
 
-    /** If the app is laid out like in portrait because the device is in tabletop mode. */
-    private static volatile boolean tabletopMode;
-
-    private static boolean initialized;
-
     private static WeakReference<ImageView> buttonRef = new WeakReference<>(null);
     private static WeakReference<View> settingsButtonRef = new WeakReference<>(null);
 
@@ -55,7 +50,6 @@ public final class SingleColumnLayoutButtonPatch {
     public static void initialize(Activity activity) {
         try {
             singleColumn = getPreferences(activity).getBoolean(PREFERENCE_KEY, false);
-            initialized = true;
             setConfigurationOrientation(activity);
 
             activity.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
@@ -122,7 +116,7 @@ public final class SingleColumnLayoutButtonPatch {
         if (configuration == null || configuration.screenWidthDp <= configuration.screenHeightDp) {
             return;
         }
-        configuration.orientation = usePortrait(configuration)
+        configuration.orientation = singleColumn && isLargeScreen(configuration)
                 ? Configuration.ORIENTATION_PORTRAIT
                 : Configuration.ORIENTATION_LANDSCAPE;
     }
@@ -137,7 +131,7 @@ public final class SingleColumnLayoutButtonPatch {
     public static boolean isLandscape(Context context) {
         Configuration configuration = context.getResources().getConfiguration();
         boolean landscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE;
-        if (landscape && usePortrait(configuration)) {
+        if (landscape && singleColumn && isLargeScreen(configuration)) {
             return false;
         }
         return landscape;
@@ -151,37 +145,12 @@ public final class SingleColumnLayoutButtonPatch {
      */
     public static Configuration getConfiguration(Configuration configuration) {
         if (configuration != null && configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
-                && usePortrait(configuration)) {
+                && singleColumn && isLargeScreen(configuration)) {
             Configuration portrait = new Configuration(configuration);
             portrait.orientation = Configuration.ORIENTATION_PORTRAIT;
             return portrait;
         }
         return configuration;
-    }
-
-    /**
-     * The app is laid out like in portrait while the single column layout is on, and in tabletop mode.
-     * The app uses a single column layout in tabletop mode, but in landscape it fills the video
-     * like in fullscreen, which crops the video.
-     */
-    private static boolean usePortrait(Configuration configuration) {
-        return (singleColumn || tabletopMode) && isLargeScreen(configuration);
-    }
-
-    /**
-     * Called when the device enters or leaves tabletop mode.
-     *
-     * @return If the app is laid out again, which it is not if this patch is not included.
-     */
-    public static boolean onTabletopModeChanged(Activity activity, boolean enabled) {
-        tabletopMode = enabled;
-        if (!initialized) {
-            return false;
-        }
-
-        setConfigurationOrientation(activity);
-        layOutAgain(activity);
-        return true;
     }
 
     private static boolean isLargeScreen(Configuration configuration) {
@@ -304,10 +273,6 @@ public final class SingleColumnLayoutButtonPatch {
         Toast.makeText(activity, singleColumn ? "Single column layout" : "Side by side layout",
                 Toast.LENGTH_SHORT).show();
 
-        layOutAgain(activity);
-    }
-
-    private static void layOutAgain(Activity activity) {
         // The app lays out the watch page again when the configuration changes.
         activity.onConfigurationChanged(new Configuration(activity.getResources().getConfiguration()));
         View decorView = activity.getWindow().getDecorView();
