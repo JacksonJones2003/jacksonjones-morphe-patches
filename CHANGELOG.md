@@ -1,3 +1,9 @@
+## [1.1.1-dev.6](https://github.com/JacksonJones2003/jacksonjones-morphe-patches/compare/v1.1.1-dev.5...v1.1.1-dev.6) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **YouTube - Hide status bar in tabletop mode:** Fit the video above the fold in tabletop mode ([fba8ab6](https://github.com/JacksonJones2003/jacksonjones-morphe-patches/commit/fba8ab670155c2643aa1039287a96dad67471a4b))
+
 ## [1.1.1-dev.5](https://github.com/JacksonJones2003/jacksonjones-morphe-patches/compare/v1.1.1-dev.4...v1.1.1-dev.5) (2026-11-29)
 
 ### 🐛 Bug Fixes
