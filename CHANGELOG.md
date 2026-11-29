@@ -1,3 +1,15 @@
+## 1.0.0 (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **YouTube - Hide status bar in tabletop mode:** Use the space of the hidden status bar ([2038524](https://github.com/JacksonJones2003/jacksonjones-morphe-patches/commit/2038524470ad7ac095a433d43afa3711858b310a))
+* **YouTube - Remove side cutout bar:** Fix patching failure ([60714ea](https://github.com/JacksonJones2003/jacksonjones-morphe-patches/commit/60714ea4b802fc2ab7ca99cf26e771a54980ef35))
+
+### ✨ New Features
+
+* **YouTube:** Add `Hide status bar in tabletop mode` patch ([c135a08](https://github.com/JacksonJones2003/jacksonjones-morphe-patches/commit/c135a08a32e168f9ae2162dac7bc1001488d835e))
+* **YouTube:** Add `Remove side cutout bar` patch ([10f086a](https://github.com/JacksonJones2003/jacksonjones-morphe-patches/commit/10f086a4a8d7a0f42288e595227ae9bf566115bd))
+
 ## [1.0.0-dev.4](https://github.com/JacksonJones2003/jacksonjones-morphe-patches/compare/v1.0.0-dev.3...v1.0.0-dev.4) (2026-10-08)
 
 ### 🐛 Bug Fixes
