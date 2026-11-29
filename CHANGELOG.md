@@ -1,3 +1,9 @@
+## [1.1.1-dev.3](https://github.com/JacksonJones2003/jacksonjones-morphe-patches/compare/v1.1.1-dev.2...v1.1.1-dev.3) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **YouTube - Single column layout button:** Lay out the video again when switching back to the side by side layout ([f5703ad](https://github.com/JacksonJones2003/jacksonjones-morphe-patches/commit/f5703ad7847197068ae75c3ff091761ef8c6e70c))
+
 ## [1.1.1-dev.2](https://github.com/JacksonJones2003/jacksonjones-morphe-patches/compare/v1.1.1-dev.1...v1.1.1-dev.2) (2026-11-29)
 
 ### 🐛 Bug Fixes
