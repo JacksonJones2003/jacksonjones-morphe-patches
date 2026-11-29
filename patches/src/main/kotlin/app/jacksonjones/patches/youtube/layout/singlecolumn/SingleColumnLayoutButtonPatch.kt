@@ -36,5 +36,14 @@ val singleColumnLayoutButtonPatch = bytecodePatch(
                 return p0
             """
         )
+
+        // The layouts the server sends are given the same orientation as the layouts of the app.
+        DeviceOrientationDataFingerprint.method.addInstructions(
+            0,
+            """
+                invoke-static/range { p1 .. p1 }, $EXTENSION_CLASS->getConfiguration(Landroid/content/res/Configuration;)Landroid/content/res/Configuration;
+                move-result-object p1
+            """
+        )
     }
 }

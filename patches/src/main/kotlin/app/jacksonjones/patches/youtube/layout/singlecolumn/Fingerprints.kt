@@ -29,3 +29,16 @@ internal object IsLandscapeFingerprint : Fingerprint(
         literal(2)
     )
 )
+
+/**
+ * Gives the device orientation to the layouts the server sends, which can show or hide parts of the page,
+ * such as the video title and the channel of the watch page.
+ */
+internal object DeviceOrientationDataFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("Landroid/content/res/Configuration;", "Landroid/content/Context;"),
+    filters = listOf(
+        string("/device/orientation"),
+        string("/device/is_in_multi_window_mode")
+    )
+)

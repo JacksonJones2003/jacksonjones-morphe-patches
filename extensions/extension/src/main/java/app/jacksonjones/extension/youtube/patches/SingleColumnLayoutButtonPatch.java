@@ -91,6 +91,22 @@ public final class SingleColumnLayoutButtonPatch {
         return landscape;
     }
 
+    /**
+     * Injection point.
+     * <p>
+     * Called with the configuration whose orientation is given to the layouts the server sends.
+     * The orientation is portrait while the single column layout is on, like {@link #isLandscape(Context)}.
+     */
+    public static Configuration getConfiguration(Configuration configuration) {
+        if (configuration != null && configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+                && singleColumn && isLargeScreen(configuration)) {
+            Configuration portrait = new Configuration(configuration);
+            portrait.orientation = Configuration.ORIENTATION_PORTRAIT;
+            return portrait;
+        }
+        return configuration;
+    }
+
     private static boolean isLargeScreen(Configuration configuration) {
         return configuration.smallestScreenWidthDp >= LARGE_SCREEN_MIN_WIDTH_DP;
     }
