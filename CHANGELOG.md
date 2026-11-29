@@ -1,3 +1,9 @@
+## [1.1.1-dev.1](https://github.com/JacksonJones2003/jacksonjones-morphe-patches/compare/v1.1.0...v1.1.1-dev.1) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **YouTube - Single column layout button:** Show the video title and channel in the single column layout ([71dd89c](https://github.com/JacksonJones2003/jacksonjones-morphe-patches/commit/71dd89c34d6fcec6fbff1f52334894ea3d1a7bca))
+
 ## [1.1.0](https://github.com/JacksonJones2003/jacksonjones-morphe-patches/compare/v1.0.0...v1.1.0) (2026-11-29)
 
 ### ✨ New Features
